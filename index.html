@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOTVS Leste | Templates de e-mail</title>
+<style>
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #002233; background: #f4f7f9; }
+  header { background: #002233; color: #fff; padding: 40px 24px; border-bottom: 4px solid #00dbff; }
+  header div, main { max-width: 760px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  header p { margin: 0; line-height: 1.5; }
+  main { padding: 32px 24px; }
+  h2 { font-size: 20px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin-bottom: 12px; }
+  li a { display: block; padding: 16px 20px; background: #fff; border: 1px solid #d5dee4; border-radius: 6px; color: #002233; font-weight: bold; text-decoration: none; }
+  li a:hover, li a:focus { border-color: #002233; text-decoration: underline; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>TOTVS Leste | Templates de e-mail</h1>
+  <p>Campanhas de e-mail marketing em HTML para uso no RD Station Marketing.</p>
+</div></header>
+<main>
+  <h2>Campanhas publicadas</h2>
+  <ul id="lista">
+    <li><a href="campanhas/campanha-01/">campanha-01</a></li>
+    <li><a href="campanhas/campanha-02/">campanha-02</a></li>
+  </ul>
+</main>
+<script>
+// Lista automaticamente as pastas de /campanhas. Se a consulta falhar, ficam os links acima.
+fetch('https://api.github.com/repos/gustavocasagrandetotvs/totvs-leste-email-templates/contents/campanhas')
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function (itens) {
+    var pastas = itens.filter(function (i) { return i.type === 'dir'; });
+    if (!pastas.length) return;
+    var lista = document.getElementById('lista');
+    lista.textContent = '';
+    pastas.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = 'campanhas/' + encodeURIComponent(p.name) + '/';
+      a.textContent = p.name;
+      li.appendChild(a);
+      lista.appendChild(li);
+    });
+  })
+  .catch(function () {});
+</script>
+</body>
+</html>
