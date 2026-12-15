@@ -16,6 +16,7 @@
   li { margin-bottom: 12px; }
   li a { display: block; padding: 16px 20px; background: #fff; border: 1px solid #d5dee4; border-radius: 6px; color: #002233; font-weight: bold; text-decoration: none; }
   li a:hover, li a:focus { border-color: #002233; text-decoration: underline; }
+  li small { display: block; margin-bottom: 4px; color: #4a6472; font-weight: normal; }
 </style>
 </head>
 <body>
@@ -23,32 +24,60 @@
   <h1>TOTVS Leste | Templates de e-mail</h1>
   <p>Campanhas de e-mail marketing em HTML para uso no RD Station Marketing.</p>
 </div></header>
-<main>
-  <h2>Campanhas publicadas</h2>
-  <ul id="lista">
-    <li><a href="campanhas/campanha-01/">campanha-01</a></li>
-    <li><a href="campanhas/campanha-02/">campanha-02</a></li>
+<main id="lista">
+  <h2>Dezembro 2026</h2>
+  <ul>
+    <li><a href="campanhas/2026-12/criacao-01/"><small>criacao-01</small>3 perguntas para fazer ao seu CRM toda segunda-feira</a></li>
+    <li><a href="campanhas/2026-12/criacao-02/"><small>criacao-02</small>Seu ERP sabe o que o cliente comprou. Quem lembra de ligar de novo?</a></li>
+    <li><a href="campanhas/2026-12/criacao-03/"><small>criacao-03</small>Rematrícula 2027: quantas famílias ficaram sem resposta?</a></li>
+    <li><a href="campanhas/2026-12/criacao-04/"><small>criacao-04</small>O comercial diz que seus leads não prestam?</a></li>
+  </ul>
+  <h2>Novembro 2026</h2>
+  <ul>
+    <li><a href="campanhas/2026-11/criacao-01/"><small>criacao-01</small>Sua meta depende de um "acho que fecha"?</a></li>
+    <li><a href="campanhas/2026-11/criacao-02/"><small>criacao-02</small>Sua distribuidora sabe quais clientes estão na hora de comprar de novo?</a></li>
+    <li><a href="campanhas/2026-11/criacao-03/"><small>criacao-03</small>Quantos interessados ficaram pelo caminho até a matrícula?</a></li>
   </ul>
 </main>
 <script>
-// Lista automaticamente as pastas de /campanhas. Se a consulta falhar, ficam os links acima.
-fetch('https://api.github.com/repos/gustavocasagrandetotvs/totvs-leste-email-templates/contents/campanhas')
-  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(function (itens) {
-    var pastas = itens.filter(function (i) { return i.type === 'dir'; });
-    if (!pastas.length) return;
-    var lista = document.getElementById('lista');
-    lista.textContent = '';
-    pastas.forEach(function (p) {
+// Lista automaticamente campanhas/ANO-MES/NOME/index.html. Se a consulta falhar, ficam os links acima.
+(async function () {
+  var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  var r = await fetch('https://api.github.com/repos/gustavocasagrandetotvs/totvs-leste-email-templates/git/trees/main?recursive=1');
+  if (!r.ok) return;
+  var grupos = {};
+  (await r.json()).tree.forEach(function (i) {
+    var m = i.path.match(/^campanhas\/(\d{4}-(?:0[1-9]|1[0-2]))\/([^\/]+)\/index\.html$/);
+    if (m) (grupos[m[1]] = grupos[m[1]] || []).push(m[2]);
+  });
+  var meses = Object.keys(grupos).sort().reverse();
+  if (!meses.length) return;
+  var novo = document.createDocumentFragment();
+  for (var mes of meses) {
+    var h2 = document.createElement('h2');
+    h2.textContent = MESES[Number(mes.slice(5)) - 1] + ' ' + mes.slice(0, 4);
+    var ul = document.createElement('ul');
+    var itens = await Promise.all(grupos[mes].sort().map(async function (nome) {
+      var url = 'campanhas/' + mes + '/' + encodeURIComponent(nome) + '/';
+      var titulo = '';
+      try {
+        var p = await fetch(url);
+        if (p.ok) titulo = new DOMParser().parseFromString(await p.text(), 'text/html').title.trim();
+      } catch (e) {}
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.href = 'campanhas/' + encodeURIComponent(p.name) + '/';
-      a.textContent = p.name;
+      var pasta = document.createElement('small');
+      a.href = url;
+      pasta.textContent = nome;
+      a.append(pasta, titulo || nome);
       li.appendChild(a);
-      lista.appendChild(li);
-    });
-  })
-  .catch(function () {});
+      return li;
+    }));
+    ul.append.apply(ul, itens);
+    novo.append(h2, ul);
+  }
+  document.getElementById('lista').replaceChildren(novo);
+})().catch(function () {});
 </script>
 </body>
 </html>
